@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Álgebra — Planteamiento de Ecuaciones · SPEN 2026</title>
+<style>
+:root{
+  --bg:#0f1117;--card:#1a1d27;--border:#2a2d3e;
+  --accent:#81c784;--green:#4caf50;--red:#f44336;
+  --text:#e8eaf0;--muted:#9aa0b4;--orange:#ff9800;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+.pantalla{display:none;}
+.pantalla.activa{display:block;}
+#inicio.activa{display:flex;flex-direction:column;align-items:center;}
+#inicio{max-width:680px;margin:0 auto;padding:36px 20px;gap:20px;}
+.logo{text-align:center;}
+.logo h1{font-size:1.85rem;color:var(--accent);letter-spacing:1px;}
+.logo .sub{color:var(--muted);margin-top:5px;font-size:.88rem;}
+.logo .badge{display:inline-block;margin-top:8px;font-size:.72rem;padding:3px 12px;border-radius:20px;
+  background:rgba(129,199,132,.15);color:var(--accent);border:1px solid rgba(129,199,132,.3);}
+#banner-prog{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:16px;width:100%;display:none;}
+#banner-prog h3{color:var(--accent);margin-bottom:8px;font-size:.9rem;}
+#banner-prog p{color:var(--muted);font-size:.82rem;margin-bottom:12px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;}
+.info-l{color:var(--muted);font-size:.82rem;line-height:2.1;text-align:center;}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:14px;text-align:center;}
+.stat .n{font-size:1.8rem;font-weight:700;color:var(--accent);}
+.stat .l{font-size:.75rem;color:var(--muted);margin-top:3px;}
+/* BOTONES */
+.btn{padding:11px 22px;border-radius:8px;font-size:.92rem;font-weight:600;cursor:pointer;border:none;transition:.15s;}
+.btn-p{background:var(--accent);color:#000;}.btn-p:hover{filter:brightness(1.1);}
+.btn-s{background:var(--border);color:var(--text);}.btn-s:hover{background:#3a3d4e;}
+.btn-d{background:var(--red);color:#fff;}.btn-d:hover{background:#c62828;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+/* EXAMEN */
+#examen{padding-bottom:50px;}
+.hdr{position:sticky;top:0;z-index:100;background:var(--card);
+  border-bottom:1px solid var(--border);padding:9px 14px;
+  display:flex;align-items:center;gap:9px;}
+.hpi{font-size:.78rem;color:var(--muted);white-space:nowrap;}
+.pbw{flex:1;background:var(--border);border-radius:3px;height:5px;min-width:20px;}
+.pb{height:5px;border-radius:3px;background:var(--accent);transition:width .3s;}
+.htag{font-size:.7rem;color:var(--accent);background:rgba(129,199,132,.1);
+  border:1px solid rgba(129,199,132,.22);border-radius:20px;padding:3px 9px;white-space:nowrap;}
+.sv{font-size:.68rem;color:var(--green);opacity:0;transition:opacity .3s;white-space:nowrap;}
+.sv.show{opacity:1;}
+.btn-mh{background:var(--border);border:none;border-radius:7px;
+  padding:5px 9px;cursor:pointer;color:var(--muted);font-size:.74rem;white-space:nowrap;transition:.15s;}
+.btn-mh:hover{background:#3a3d4e;color:var(--text);}
+.ebody{max-width:740px;margin:0 auto;padding:24px 20px;}
+.rnum{font-size:.74rem;color:var(--muted);margin-bottom:5px;}
+/* NOTA DE CORRECCIÓN */
+.nota-corr{font-size:.74rem;color:var(--orange);background:rgba(255,152,0,.08);
+  border:1px solid rgba(255,152,0,.2);border-radius:6px;padding:8px 12px;margin-bottom:12px;}
+.enun{font-size:.97rem;line-height:1.78;white-space:pre-wrap;margin-bottom:20px;
+  background:rgba(255,255,255,.03);border-radius:10px;padding:16px;border:1px solid var(--border);}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:20px;}
+.opt{background:var(--card);border:2px solid var(--border);border-radius:10px;
+  padding:13px 16px;text-align:left;cursor:pointer;font-size:.95rem;color:var(--text);
+  transition:.15s;display:flex;gap:11px;align-items:flex-start;line-height:1.55;width:100%;}
+.opt:hover:not(:disabled){border-color:var(--accent);}
+.opt.sel{border-color:var(--accent);background:rgba(129,199,132,.08);}
+.opt.ok{border-color:var(--green)!important;background:rgba(76,175,80,.13)!important;color:var(--green)!important;}
+.opt.mal{border-color:var(--red)!important;background:rgba(244,67,54,.09)!important;color:var(--red)!important;}
+.opt.ok-rev{border-color:var(--green);background:rgba(76,175,80,.07);}
+.opt:disabled{cursor:default;}
+.ltr{font-weight:700;min-width:20px;}
+.corr-panel{border-radius:11px;padding:18px;margin-bottom:16px;display:none;border-left:4px solid var(--green);}
+.corr-panel.ok-p{background:rgba(76,175,80,.08);border-left-color:var(--green);}
+.corr-panel.err-p{background:rgba(244,67,54,.07);border-left-color:var(--red);}
+.corr-panel .ct{font-size:.95rem;font-weight:700;margin-bottom:10px;}
+.corr-panel .jt{font-size:.87rem;color:var(--muted);line-height:1.7;white-space:pre-wrap;
+  font-family:'Courier New',monospace;background:rgba(0,0,0,.2);border-radius:6px;padding:12px;margin-top:8px;}
+.navbtns{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap;}
+.navleft{display:flex;gap:8px;}
+#navlat{position:fixed;right:6px;top:70px;background:var(--card);border:1px solid var(--border);
+  border-radius:11px;padding:7px;width:38px;display:flex;flex-direction:column;gap:3px;
+  max-height:calc(100vh - 100px);overflow-y:auto;z-index:50;}
+.nd{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);background:var(--bg);
+  cursor:pointer;font-size:.58rem;font-weight:700;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:.15s;}
+.nd:hover{border-color:var(--accent);}
+.nd.act{border-color:var(--accent);background:var(--accent);color:#000;}
+.nd.ok{border-color:var(--green);background:rgba(76,175,80,.3);color:var(--green);}
+.nd.mal{border-color:var(--red);background:rgba(244,67,54,.3);color:var(--red);}
+.nd.pend{opacity:.28;cursor:default;}
+@media(max-width:860px){#navlat{display:none;}}
+/* RESULTADOS */
+#resultados{max-width:800px;margin:0 auto;padding:28px 20px;}
+.rhead{text-align:center;margin-bottom:24px;}
+.rhead h2{font-size:1.45rem;margin-bottom:6px;}
+.calg{font-size:3.2rem;font-weight:700;margin:8px 0;}
+.calg.ap{color:var(--green);}.calg.rep{color:var(--red);}
+.rsub{color:var(--muted);font-size:.84rem;}
+.acres{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0;}
+.twrap2{overflow-x:auto;margin-bottom:30px;}
+table{width:100%;border-collapse:collapse;font-size:.8rem;}
+th{background:var(--card);color:var(--muted);padding:9px 7px;text-align:left;white-space:nowrap;}
+td{padding:7px;border-bottom:1px solid var(--border);vertical-align:top;}
+tr:hover td{background:rgba(255,255,255,.025);}
+.tdp{max-width:200px;}
+.bok{color:var(--green);font-weight:700;}.bmal{color:var(--red);font-weight:700;}
+.bjust{background:var(--border);border:none;border-radius:5px;padding:3px 9px;cursor:pointer;color:var(--text);font-size:.75rem;}
+.bjust.inc{background:rgba(244,67,54,.18);color:var(--red);}
+.bjust:hover{background:#3a3d4e;}
+#movlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;}
+#movlay.show{display:flex;}
+.mbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;
+  max-width:640px;width:100%;max-height:90vh;overflow-y:auto;}
+.mbox h3{font-size:.95rem;color:var(--accent);margin-bottom:10px;}
+.mbox .menum{white-space:pre-wrap;font-size:.9rem;line-height:1.65;margin-bottom:13px;
+  background:var(--bg);padding:12px;border-radius:8px;}
+.mbox .mresp{padding:9px;border-radius:7px;margin-bottom:8px;font-size:.86rem;}
+.mbox .mresp.ok{background:rgba(76,175,80,.15);border:1px solid var(--green);color:var(--green);}
+.mbox .mresp.mal{background:rgba(244,67,54,.15);border:1px solid var(--red);color:var(--red);}
+.mbox .msol{background:rgba(76,175,80,.07);border:1px solid rgba(76,175,80,.22);border-radius:7px;padding:12px;font-size:.86rem;}
+.mbox .msol strong{display:block;margin-bottom:6px;color:var(--green);}
+.mbox .mjust{font-family:'Courier New',monospace;font-size:.82rem;color:var(--muted);
+  line-height:1.7;white-space:pre-wrap;background:rgba(0,0,0,.2);padding:10px;border-radius:6px;margin-top:8px;}
+</style>
+</head>
+<body>
+
+<div id="inicio" class="pantalla activa">
+  <div class="logo">
+    <h1>📐 Álgebra — Planteamiento</h1>
+    <div class="sub">30 Problemas Nivel CENEVAL · SPEN 2026</div>
+    <div class="badge">✅ Verificado matemáticamente · 2 errores corregidos</div>
+  </div>
+
+  <div id="banner-prog">
+    <h3>📌 Progreso guardado</h3>
+    <p id="ban-txt"></p>
+    <div class="row">
+      <button class="btn btn-p" onclick="continuarGuardado()">Continuar donde me quedé →</button>
+      <button class="btn btn-d" onclick="pedirReinicio()">Empezar de nuevo</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n">30</div><div class="l">Problemas</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">Opciones por pregunta</div></div>
+    <div class="stat"><div class="n" id="stat-prog">0</div><div class="l">Respondidos</div></div>
+  </div>
+
+  <div class="info-l">
+    <div>✅ Corrección inmediata al seleccionar respuesta</div>
+    <div>📐 Justificación algebraica paso a paso en cada problema</div>
+    <div>↩ Puedes revisar problemas anteriores (sin cambiar respuesta)</div>
+    <div>💾 Progreso guardado automáticamente · Sin cronómetro</div>
+  </div>
+
+  <button class="btn btn-p" id="btn-com" onclick="comenzar()" style="font-size:1rem;padding:13px 36px;">
+    COMENZAR EXAMEN →
+  </button>
+</div>
+
+<div id="examen" class="pantalla">
+  <div class="hdr">
+    <button class="btn-mh" onclick="irInicio()">🏠 Inicio</button>
+    <span class="hpi" id="hpi">1 / 30</span>
+    <div class="pbw"><div class="pb" id="pb" style="width:0%"></div></div>
+    <span class="htag">Álgebra · Planteamiento</span>
+    <span class="sv" id="sv">✓ guardado</span>
+  </div>
+  <div id="navlat"></div>
+  <div class="ebody" id="cuerpo"></div>
+</div>
+
+<div id="resultados" class="pantalla">
+  <div class="rhead">
+    <h2>📊 Resultados — Álgebra · Planteamiento</h2>
+    <div class="calg" id="calg">—</div>
+    <div class="rsub" id="rsub"></div>
+  </div>
+  <div class="acres">
+    <button class="btn btn-s" onclick="irInicio()">← Inicio</button>
+    <button class="btn btn-p" onclick="dlCSV()">⬇ CSV</button>
+    <button class="btn btn-p" onclick="dlTXT()">⬇ TXT</button>
+  </div>
+  <div class="twrap2">
+    <table>
+      <thead><tr><th>#</th><th class="tdp">Problema</th><th>Tu resp.</th><th>Correcta</th><th>Estado</th><th>Ver</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="movlay" onclick="cerrarMod(event)">
+  <div class="mbox">
+    <h3 id="mt"></h3>
+    <div class="menum" id="me"></div>
+    <div class="mresp" id="mr"></div>
+    <div class="msol" id="msol"></div>
+    <div style="margin-top:14px"><button class="btn btn-s" onclick="cerrarMod()">Cerrar</button></div>
+  </div>
+</div>
+
+<script>
+const RX=[{"n": 1, "e": "En una tienda, el precio de una chamarra es el triple del precio de una playera. Juntas cuestan $1,200. ¿Cuánto cuesta cada prenda?", "opts": {"a": "Playera $300 y chamarra $900", "b": "Playera $400 y chamarra $800", "c": "Playera $200 y chamarra $600"}, "r": "a"}, {"n": 2, "e": "En una casilla electoral se registraron votos a favor y en contra de una propuesta. Los votos a favor son el doble de los votos en contra más 50. Si el total de votos fue 800, ¿cuántos votos hubo a favor?", "opts": {"a": "600 votos a favor", "b": "550 votos a favor", "c": "500 votos a favor"}, "r": "b"}, {"n": 3, "e": "Ana y Luis trabajan en la misma oficina. Luis gana $3,000 más que Ana. Entre los dos ganan $27,000 al mes. ¿Cuánto gana cada uno?", "opts": {"a": "Ana $10,000 y Luis $17,000", "b": "Ana $11,000 y Luis $16,000", "c": "Ana $12,000 y Luis $15,000"}, "r": "c"}, {"n": 4, "e": "Un capacitador recorre tres rutas. La segunda ruta es el doble de la primera y la tercera es 5 km menos que la segunda. Si el total recorrido es 95 km, ¿cuántos kilómetros mide la primera ruta?", "opts": {"a": "20 km", "b": "15 km", "c": "25 km"}, "r": "a"}, {"n": 5, "e": "En un almacén hay cajas grandes y chicas. Hay 4 veces más cajas chicas que grandes. Si en total hay 120 cajas, ¿cuántas cajas grandes hay?", "opts": {"a": "30 cajas grandes", "b": "24 cajas grandes", "c": "20 cajas grandes"}, "r": "b"}, {"n": 6, "e": "El precio de un teléfono bajó $800 y ahora cuesta $5,200. ¿Cuál era el precio original?", "opts": {"a": "$5,800", "b": "$6,200", "c": "$6,000"}, "r": "c"}, {"n": 7, "e": "María tiene el triple de dinero que Juan. Si María le da $500 a Juan, ambos tendrán la misma cantidad. ¿Cuánto dinero tiene cada uno al inicio?", "opts": {"a": "María $1,500 y Juan $500", "b": "María $1,200 y Juan $400", "c": "María $900 y Juan $300"}, "r": "a"}, {"n": 8, "e": "En una empresa hay empleados de tiempo completo y medio tiempo. Los de tiempo completo son 15 más que el doble de los de medio tiempo. Si hay 75 empleados en total, ¿cuántos son de medio tiempo?", "opts": {"a": "25 empleados", "b": "20 empleados", "c": "15 empleados"}, "r": "b"}, {"n": 9, "e": "Dos candidatos compiten en una elección. El candidato A obtuvo 1,200 votos más que el candidato B. Si entre los dos sumaron 8,400 votos, ¿cuántos votos obtuvo el candidato B?", "opts": {"a": "4,200 votos", "b": "4,000 votos", "c": "3,600 votos"}, "r": "c"}, {"n": 10, "e": "Una empresa reparte su presupuesto entre tres departamentos. El departamento B recibe el doble que el A, y el C recibe $10,000 menos que el B. Si el presupuesto total es $130,000, ¿cuánto recibe el departamento A?", "opts": {"a": "$28,000", "b": "$30,000", "c": "$25,000"}, "r": "a"}, {"n": 11, "e": "En un evento, el número de hombres es 40 menos que el triple de las mujeres. Si hay 260 personas en total, ¿cuántas mujeres asistieron?", "opts": {"a": "80 mujeres", "b": "75 mujeres", "c": "70 mujeres"}, "r": "b"}, {"n": 12, "e": "Carlos paga una deuda en tres mensualidades. La segunda mensualidad es $500 más que la primera y la tercera es el doble de la primera. Si la deuda total es $6,500, ¿cuánto paga en la primera mensualidad?", "opts": {"a": "$2,000", "b": "$1,250", "c": "$1,500"}, "r": "c"}, {"n": 13, "e": "En una escuela, la mitad de los alumnos practica deporte, un tercio estudia música y los 20 restantes no hacen ninguna actividad. ¿Cuántos alumnos hay en total?", "opts": {"a": "120 alumnos", "b": "90 alumnos", "c": "60 alumnos"}, "r": "a"}, {"n": 14, "e": "El sueldo de Sofía es 2/3 del sueldo de Roberto. Si entre los dos ganan $25,000, ¿cuánto gana Sofía?", "opts": {"a": "$8,000", "b": "$10,000", "c": "$12,000"}, "r": "b"}, {"n": 15, "e": "Una casilla tiene boletas válidas y nulas. Las boletas nulas representan la quinta parte de las válidas. Si en total hay 480 boletas, ¿cuántas son nulas?", "opts": {"a": "100 boletas nulas", "b": "60 boletas nulas", "c": "80 boletas nulas"}, "r": "c"}, {"n": 16, "e": "Pedro y Rosa juntos tienen $8,000. Si Pedro tuviera $1,000 más, tendría el doble que Rosa. ¿Cuánto tiene Pedro actualmente?\n\n(Nota: problema corregido — el original del PDF tenía total $9,000, lo que produce resultado no entero.)", "opts": {"a": "$5,000", "b": "$4,500", "c": "$6,000"}, "r": "a"}, {"n": 17, "e": "En un concurso participan jóvenes y adultos. El número de jóvenes es 3 veces el de adultos menos 10. Si hay 110 participantes, ¿cuál es la ecuación correcta para encontrar el número de adultos?", "opts": {"a": "3x − 10 = 110", "b": "x + 3x − 10 = 110", "c": "x + 3x + 10 = 110"}, "r": "b"}, {"n": 18, "e": "Una tienda vende camisas a $150 y pantalones a $250. Se vendieron 5 prendas más de camisas que pantalones y la venta total fue $4,750. ¿Cuántos pantalones se vendieron?", "opts": {"a": "8 pantalones", "b": "12 pantalones", "c": "10 pantalones"}, "r": "c"}, {"n": 19, "e": "Tres funcionarios reciben un bono. El segundo recibe el doble que el primero y el tercero recibe $2,000 más que el segundo. Si el total repartido es $22,000, ¿cuánto recibe el primer funcionario?", "opts": {"a": "$4,000", "b": "$3,500", "c": "$5,000"}, "r": "a"}, {"n": 20, "e": "En un municipio, el 60% de los votantes son mujeres. Si hay 12,000 mujeres registradas, ¿cuál es la ecuación correcta para encontrar el total de votantes?", "opts": {"a": "0.40x = 12,000", "b": "0.60x = 12,000", "c": "0.60 + x = 12,000"}, "r": "b"}, {"n": 21, "e": "Un producto tiene un descuento del 20% y ahora cuesta $640. ¿Cuál era el precio original?", "opts": {"a": "$760", "b": "$780", "c": "$800"}, "r": "c"}, {"n": 22, "e": "En una oficina, el número de computadoras es la mitad del número de empleados más 3. Si hay 23 computadoras, ¿cuántos empleados hay?", "opts": {"a": "40 empleados", "b": "46 empleados", "c": "38 empleados"}, "r": "a"}, {"n": 23, "e": "Juan tiene 8 años menos que el doble de la edad de su hermana. Si la suma de sus edades es 40, ¿cuántos años tiene Juan?", "opts": {"a": "22 años", "b": "24 años", "c": "20 años"}, "r": "b"}, {"n": 24, "e": "Una empresa tiene dos sucursales. La sucursal A vendió $15,000 más que la sucursal B. Si entre las dos vendieron $95,000, ¿cuánto vendió la sucursal B?", "opts": {"a": "$45,000", "b": "$35,000", "c": "$40,000"}, "r": "c"}, {"n": 25, "e": "En un almacén hay tres tipos de cajas. Las de tipo B son el doble de las de tipo A, y las de tipo C son 10 menos que las de tipo A. Si hay 90 cajas en total, ¿cuántas son de tipo A?", "opts": {"a": "25 cajas", "b": "20 cajas", "c": "30 cajas"}, "r": "a"}, {"n": 26, "e": "El perímetro de un rectángulo es 56 cm. El largo mide 4 cm más que el doble del ancho. ¿Cuál es la ecuación correcta para encontrar el ancho?", "opts": {"a": "2x + 4 = 56", "b": "2(2x + 4) + 2x = 56", "c": "2x + (2x + 4) = 56"}, "r": "b"}, {"n": 27, "e": "Una familia gasta en comida el triple de lo que gasta en transporte. Si entre los dos gastos suman $4,800 al mes, ¿cuánto gastan en transporte?", "opts": {"a": "$1,600", "b": "$1,000", "c": "$1,200"}, "r": "c"}, {"n": 28, "e": "En una elección, el partido A obtuvo 45% de votos, el B el 35% y el C el resto. Si el partido C obtuvo 4,000 votos, ¿cuántos votos se emitieron en total?", "opts": {"a": "20,000 votos", "b": "16,000 votos", "c": "18,000 votos"}, "r": "a"}, {"n": 29, "e": "Un trabajador paga el 15% de impuestos sobre su salario. Después de impuestos le quedan $8,500. ¿Cuál es la ecuación correcta para encontrar su salario bruto?", "opts": {"a": "0.15x = 8,500", "b": "x − 0.15x = 8,500", "c": "x + 0.15x = 8,500"}, "r": "b"}, {"n": 30, "e": "En una dependencia hay operativos, administrativos y directivos. Los administrativos son el doble de los directivos. Los operativos son 10 más que el triple de los directivos. Si hay 100 empleados en total, ¿cuántos directivos hay?\n\n(Nota: problema corregido — el original del PDF tenía 90 empleados, lo que produce resultado no entero.)", "opts": {"a": "15 directivos", "b": "10 directivos", "c": "20 directivos"}, "r": "a"}];
+const JUST={"1": "Sea x = precio de la playera. La chamarra cuesta el triple: 3x.\nx + 3x = 1,200 → 4x = 1,200 → x = 300\nPlayera = $300 · Chamarra = $900\nVerificación: 300 + 900 = 1,200 ✓", "2": "Sea x = votos en contra. Votos a favor = 2x + 50.\nx + (2x + 50) = 800 → 3x = 750 → x = 250\nEn contra = 250 · A favor = 2(250) + 50 = 550\nVerificación: 250 + 550 = 800 ✓", "3": "Sea x = sueldo de Ana. Luis gana x + 3,000.\nx + (x + 3,000) = 27,000 → 2x = 24,000 → x = 12,000\nAna = $12,000 · Luis = $15,000\nVerificación: 12,000 + 15,000 = 27,000 ✓", "4": "Sea x = primera ruta. Segunda = 2x. Tercera = 2x − 5.\nx + 2x + (2x − 5) = 95 → 5x = 100 → x = 20\nPrimera = 20 km · Segunda = 40 km · Tercera = 35 km\nVerificación: 20 + 40 + 35 = 95 ✓", "5": "Sea x = cajas grandes. Cajas chicas = 4x.\nx + 4x = 120 → 5x = 120 → x = 24\nGrandes = 24 · Chicas = 96\nVerificación: 24 + 96 = 120 ✓", "6": "Sea x = precio original. El teléfono bajó $800:\nx − 800 = 5,200 → x = 6,000\nVerificación: 6,000 − 800 = 5,200 ✓", "7": "Sea x = dinero de Juan. María tiene 3x.\nDespués de la transferencia ambos tienen igual:\n3x − 500 = x + 500 → 2x = 1,000 → x = 500\nJuan = $500 · María = $1,500\nVerificación: María da $500 → ambos quedan con $1,000 ✓", "8": "Sea x = empleados de medio tiempo. Tiempo completo = 2x + 15.\nx + (2x + 15) = 75 → 3x = 60 → x = 20\nMedio tiempo = 20 · Tiempo completo = 55\nVerificación: 20 + 55 = 75 ✓", "9": "Sea x = votos del candidato B. Candidato A = x + 1,200.\nx + (x + 1,200) = 8,400 → 2x = 7,200 → x = 3,600\nB = 3,600 · A = 4,800\nVerificación: 3,600 + 4,800 = 8,400 ✓", "10": "Sea x = presupuesto del Depto. A. B = 2x. C = 2x − 10,000.\nx + 2x + (2x − 10,000) = 130,000 → 5x = 140,000 → x = 28,000\nA = $28,000 · B = $56,000 · C = $46,000\nVerificación: 28,000 + 56,000 + 46,000 = 130,000 ✓", "11": "Sea x = número de mujeres. Hombres = 3x − 40.\nx + (3x − 40) = 260 → 4x = 300 → x = 75\nMujeres = 75 · Hombres = 185\nVerificación: 75 + 185 = 260 ✓", "12": "Sea x = primera mensualidad. Segunda = x + 500. Tercera = 2x.\nx + (x + 500) + 2x = 6,500 → 4x = 6,000 → x = 1,500\nPrimera = $1,500 · Segunda = $2,000 · Tercera = $3,000\nVerificación: 1,500 + 2,000 + 3,000 = 6,500 ✓", "13": "Sea x = total de alumnos.\nx/2 + x/3 + 20 = x (MCM = 6)\n3x + 2x + 120 = 6x → x = 120\nDeporte = 60 · Música = 40 · Sin actividad = 20\nVerificación: 60 + 40 + 20 = 120 ✓", "14": "Sea x = sueldo de Roberto. Sofía gana (2/3)x.\nx + (2/3)x = 25,000 → (5/3)x = 25,000 → x = 15,000\nRoberto = $15,000 · Sofía = (2/3)(15,000) = $10,000\nVerificación: 15,000 + 10,000 = 25,000 ✓", "15": "Sea x = boletas válidas. Nulas = x/5.\nx + x/5 = 480 → (6/5)x = 480 → x = 400\nVálidas = 400 · Nulas = 400/5 = 80\nVerificación: 400 + 80 = 480 ✓", "16": "Sea x = dinero de Pedro. Rosa tiene 8,000 − x.\nSi Pedro tuviera $1,000 más tendría el doble de Rosa:\nx + 1,000 = 2(8,000 − x) → x + 1,000 = 16,000 − 2x → 3x = 15,000 → x = 5,000\nPedro = $5,000 · Rosa = $3,000\nVerificación: 5,000 + 1,000 = 6,000 = 2(3,000) ✓", "17": "Sea x = adultos. Jóvenes = 3x − 10.\nEcuación correcta: x + (3x − 10) = 110\nLa opción a) ignora a los adultos. La c) suma 10 en lugar de restar.\nx + 3x − 10 = 110 → 4x = 120 → x = 30 adultos · 80 jóvenes\nVerificación: 30 + 80 = 110 ✓", "18": "Sea x = pantalones. Camisas = x + 5.\n250x + 150(x + 5) = 4,750\n250x + 150x + 750 = 4,750 → 400x = 4,000 → x = 10\nPantalones = 10 · Camisas = 15\nVerificación: 250(10) + 150(15) = 2,500 + 2,250 = 4,750 ✓", "19": "Sea x = bono del primero. Segundo = 2x. Tercero = 2x + 2,000.\nx + 2x + (2x + 2,000) = 22,000 → 5x = 20,000 → x = 4,000\nPrimero = $4,000 · Segundo = $8,000 · Tercero = $10,000\nVerificación: 4,000 + 8,000 + 10,000 = 22,000 ✓", "20": "Sea x = total de votantes. El 60% son mujeres:\n0.60x = 12,000 → x = 20,000\nLa opción a) usa 40% en lugar de 60%. La c) suma en lugar de multiplicar.\nVerificación: 0.60(20,000) = 12,000 ✓", "21": "Sea x = precio original. Con 20% de descuento cuesta $640:\nx − 0.20x = 640 → 0.80x = 640 → x = 800\nVerificación: 800 − 0.20(800) = 800 − 160 = 640 ✓", "22": "Sea x = número de empleados. Computadoras = x/2 + 3.\nx/2 + 3 = 23 → x/2 = 20 → x = 40\nVerificación: 40/2 + 3 = 20 + 3 = 23 ✓", "23": "Sea x = edad de la hermana. Juan tiene 2x − 8 años.\nx + (2x − 8) = 40 → 3x = 48 → x = 16\nHermana = 16 años · Juan = 2(16) − 8 = 24 años\nVerificación: 16 + 24 = 40 ✓", "24": "Sea x = ventas de la sucursal B. Sucursal A = x + 15,000.\nx + (x + 15,000) = 95,000 → 2x = 80,000 → x = 40,000\nB = $40,000 · A = $55,000\nVerificación: 40,000 + 55,000 = 95,000 ✓", "25": "Sea x = cajas tipo A. Tipo B = 2x. Tipo C = x − 10.\nx + 2x + (x − 10) = 90 → 4x = 100 → x = 25\nTipo A = 25 · Tipo B = 50 · Tipo C = 15\nVerificación: 25 + 50 + 15 = 90 ✓", "26": "Sea x = ancho. Largo = 2x + 4.\nPerímetro: 2(largo) + 2(ancho) = 56\n2(2x + 4) + 2x = 56 → 4x + 8 + 2x = 56 → 6x = 48 → x = 8\nAncho = 8 cm · Largo = 20 cm\nVerificación: 2(20) + 2(8) = 40 + 16 = 56 ✓\nLa opción a) olvida multiplicar el largo por 2. La c) no aplica correctamente el perímetro.", "27": "Sea x = gasto en transporte. Comida = 3x.\nx + 3x = 4,800 → 4x = 4,800 → x = 1,200\nTransporte = $1,200 · Comida = $3,600\nVerificación: 1,200 + 3,600 = 4,800 ✓", "28": "Partido C obtuvo: 100% − 45% − 35% = 20% de los votos.\nSea x = total de votos: 0.20x = 4,000 → x = 20,000\nVerificación: 0.20(20,000) = 4,000 ✓", "29": "Sea x = salario bruto. El trabajador paga 15% de impuestos:\nx − 0.15x = 8,500 → 0.85x = 8,500 → x = 10,000\nLa opción a) calcula solo el impuesto, no el neto. La c) suma en lugar de restar.\nVerificación: 10,000 − 0.15(10,000) = 10,000 − 1,500 = 8,500 ✓", "30": "Sea x = directivos. Administrativos = 2x. Operativos = 3x + 10.\nx + 2x + (3x + 10) = 100 → 6x = 90 → x = 15\nDirectivos = 15 · Administrativos = 30 · Operativos = 55\nVerificación: 15 + 30 + 55 = 100 ✓"};
+const SK='spen2026_algebra_v1';
+let IDX=0,RESP={};
+
+window.addEventListener('load',function(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SK));
+    if(s&&s.resp&&Object.keys(s.resp).length>0){
+      RESP=s.resp;
+      const n=Object.keys(s.resp).length;
+      const pct=Math.round(n/RX.length*100);
+      const ts=s.ts?new Date(s.ts).toLocaleString('es-MX'):'';
+      document.getElementById('ban-txt').textContent='Problema '+(s.idx+1)+' de '+RX.length+' — '+pct+'% completado. Último: '+ts;
+      document.getElementById('banner-prog').style.display='block';
+      document.getElementById('stat-prog').textContent=n;
+    }
+  }catch(e){}
+});
+
+function guardar(){
+  try{
+    localStorage.setItem(SK,JSON.stringify({idx:IDX,resp:RESP,ts:Date.now()}));
+    const el=document.getElementById('sv');
+    if(el){el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);}
+  }catch(e){}
+}
+function cargar(){try{return JSON.parse(localStorage.getItem(SK));}catch(e){return null;}}
+function limpiar(){localStorage.removeItem(SK);}
+function mostrar(id){
+  document.querySelectorAll('.pantalla').forEach(p=>p.classList.remove('activa'));
+  document.getElementById(id).classList.add('activa');
+}
+function comenzar(){mostrar('examen');renderNav();mostrarRX();}
+function continuarGuardado(){
+  const s=cargar();if(s){IDX=s.idx||0;RESP=s.resp||{};}
+  mostrar('examen');renderNav();mostrarRX();
+}
+function pedirReinicio(){
+  if(confirm('¿Seguro? Se borrará todo el progreso guardado.')){
+    limpiar();RESP={};IDX=0;
+    document.getElementById('banner-prog').style.display='none';
+    document.getElementById('stat-prog').textContent='0';
+  }
+}
+function irInicio(){mostrar('inicio');document.getElementById('stat-prog').textContent=Object.keys(RESP).length;}
+
+function renderNav(){
+  const nav=document.getElementById('navlat');nav.innerHTML='';
+  RX.forEach((r,i)=>{
+    const d=document.createElement('button');d.className='nd';d.textContent=i+1;
+    d.title='Problema #'+r.n;
+    const rp=RESP[i];
+    if(i===IDX)d.classList.add('act');
+    else if(rp){if(rp.correcto)d.classList.add('ok');else d.classList.add('mal');}
+    else{d.classList.add('pend');d.disabled=true;}
+    if(i<=IDX)d.onclick=()=>irA(i);
+    nav.appendChild(d);
+  });
+  const dots=nav.querySelectorAll('.nd');
+  if(dots[IDX])dots[IDX].scrollIntoView({block:'nearest'});
+}
+function irA(i){if(i>IDX)return;IDX=i;mostrarRX();}
+
+function mostrarRX(){
+  if(IDX>=RX.length){mostrarRes();return;}
+  guardar();
+  const yaResp=RESP[IDX]!==undefined;
+  const rx=RX[IDX];
+  document.getElementById('hpi').textContent=(IDX+1)+' / '+RX.length;
+  document.getElementById('pb').style.width=(IDX/RX.length*100)+'%';
+
+  // Separar nota de corrección del enunciado principal
+  let enunTexto=rx.e;
+  let notaCorr='';
+  if(rx.e.includes('(Nota: problema corregido')){
+    const parts=rx.e.split('\n\n(Nota:');
+    enunTexto=parts[0];
+    notaCorr='(Nota:'+parts[1];
+  }
+
+  let h='<div class="rnum">Problema #'+rx.n+'</div>';
+  if(notaCorr) h+='<div class="nota-corr">⚠️ '+esc(notaCorr)+'</div>';
+  h+='<div class="enun">'+esc(enunTexto)+'</div>';
+  h+='<div class="opts">';
+  ['a','b','c'].forEach(l=>{
+    if(rx.opts[l]!==undefined){
+      h+='<button class="opt" id="opt_'+l+'" onclick="responder(\''+l+'\')"><span class="ltr">'+l.toUpperCase()+')</span><span>'+esc(rx.opts[l])+'</span></button>';
+    }
+  });
+  h+='</div><div class="corr-panel" id="cpanel"></div>';
+  h+='<div class="navbtns"><div class="navleft">'
+    +'<button class="btn btn-s" id="bant" onclick="irAnterior()" '+(IDX===0?'disabled':'')+'>← Anterior</button>'
+    +'</div>'
+    +'<button class="btn btn-p" id="bcont" onclick="continuar()" disabled>'
+    +(IDX<RX.length-1?'Continuar →':'Ver resultados →')
+    +'</button></div>';
+
+  document.getElementById('cuerpo').innerHTML=h;
+
+  if(yaResp){
+    const rp=RESP[IDX];
+    const el=document.getElementById('opt_'+rp.letra);if(el)el.classList.add('sel');
+    bloquearOpts();mostrarCorr(rp);
+    document.getElementById('bcont').disabled=false;
+  }
+  renderNav();
+}
+
+function responder(l){
+  if(RESP[IDX]!==undefined)return;
+  const rx=RX[IDX];
+  const cor=l===rx.r;
+  RESP[IDX]={letra:l,correcto:cor};
+  guardar();
+  const el=document.getElementById('opt_'+l);if(el)el.classList.add('sel');
+  bloquearOpts();mostrarCorr(RESP[IDX]);
+  const bc=document.getElementById('bcont');if(bc)bc.disabled=false;
+  renderNav();
+}
+function bloquearOpts(){
+  const rx=RX[IDX];
+  ['a','b','c'].forEach(l=>{
+    const el=document.getElementById('opt_'+l);if(!el)return;
+    el.disabled=true;
+    if(l===rx.r)el.classList.add('ok-rev');
+  });
+}
+function mostrarCorr(rp){
+  const rx=RX[IDX];
+  const panel=document.getElementById('cpanel');if(!panel)return;
+  let tit,cls;
+  if(rp.correcto){
+    tit='✅ ¡Correcto!';cls='ok-p';
+    const el=document.getElementById('opt_'+rp.letra);
+    if(el){el.classList.remove('sel');el.classList.add('ok');}
+  }else{
+    tit='❌ Incorrecto — La respuesta correcta es: '+rx.r.toUpperCase()+') '+rx.opts[rx.r];
+    cls='err-p';
+    const em=document.getElementById('opt_'+rp.letra);if(em){em.classList.remove('sel');em.classList.add('mal');}
+    const ec=document.getElementById('opt_'+rx.r);if(ec){ec.classList.remove('ok-rev');ec.classList.add('ok');}
+  }
+  const just=JUST[String(rx.n)]||'';
+  panel.className='corr-panel '+cls;
+  panel.innerHTML='<div class="ct">'+esc(tit)+'</div>'+(just?'<div class="jt">'+esc(just)+'</div>':'');
+  panel.style.display='block';
+}
+function continuar(){if(IDX<RX.length-1){IDX++;mostrarRX();}else mostrarRes();}
+function irAnterior(){if(IDX>0){IDX--;mostrarRX();}}
+
+function mostrarRes(){
+  guardar();mostrar('resultados');
+  let cor=Object.values(RESP).filter(r=>r.correcto).length;
+  const total=RX.length;
+  const cal=(cor/total*10).toFixed(2);
+  const ap=parseFloat(cal)>=7;
+  const cg=document.getElementById('calg');
+  cg.textContent=cal;cg.className='calg '+(ap?'ap':'rep');
+  document.getElementById('rsub').textContent=cor+' correctas · '+(total-cor)+' incorrectas · '+Object.keys(RESP).length+'/'+total+' respondidas';
+
+  const tb=document.getElementById('tbody');tb.innerHTML='';
+  RX.forEach((rx,i)=>{
+    const rp=RESP[i];
+    let est,ec,tr2;
+    if(!rp){est='—';ec='';tr2='—';}
+    else if(rp.correcto){est='✓';ec='bok';tr2=rp.letra.toUpperCase();}
+    else{est='✗';ec='bmal';tr2=(rp.letra||'—').toUpperCase();}
+    const trunc=rx.e.replace(/\n/g,' ').substring(0,65)+'…';
+    const tr=document.createElement('tr');
+    const jcls=(!rp||!rp.correcto)?'bjust inc':'bjust';
+    tr.innerHTML='<td>'+rx.n+'</td>'
+      +'<td class="tdp">'+esc(trunc)+'</td>'
+      +'<td>'+tr2+'</td><td>'+rx.r.toUpperCase()+'</td>'
+      +'<td class="'+ec+'">'+est+'</td>'
+      +'<td><button class="'+jcls+'" onclick="abrirMod('+i+')">?</button></td>';
+    tb.appendChild(tr);
+  });
+}
+
+function abrirMod(i){
+  const rx=RX[i],rp=RESP[i];
+  document.getElementById('mt').textContent='Problema #'+rx.n;
+  document.getElementById('me').textContent=rx.e.split('\n\n(Nota:')[0];
+  let rt,rc;
+  if(!rp){rt='Sin respuesta';rc='mal';}
+  else if(rp.correcto){rt='✅ Tu respuesta: '+rp.letra.toUpperCase()+') '+rx.opts[rp.letra];rc='ok';}
+  else{rt='❌ Tu respuesta: '+(rp.letra||'—').toUpperCase()+') '+(rx.opts[rp.letra]||'');rc='mal';}
+  const re=document.getElementById('mr');re.textContent=rt;re.className='mresp '+rc;
+  const just=JUST[String(rx.n)]||'';
+  document.getElementById('msol').innerHTML='<strong>✅ Respuesta correcta: '+rx.r.toUpperCase()+') '+esc(rx.opts[rx.r])+'</strong>'
+    +(just?'<div class="mjust">'+esc(just)+'</div>':'');
+  document.getElementById('movlay').classList.add('show');
+}
+function cerrarMod(e){if(!e||e.target===document.getElementById('movlay'))document.getElementById('movlay').classList.remove('show');}
+
+function dlCSV(){
+  let c='\uFEFF';
+  c+='#,Tu Respuesta,Respuesta Correcta,Estado\n';
+  RX.forEach((rx,i)=>{
+    const rp=RESP[i];
+    const tr=!rp?'—':(rp.letra||'—').toUpperCase();
+    const est=!rp?'Sin responder':rp.correcto?'Correcto':'Incorrecto';
+    c+=rx.n+','+tr+','+rx.r.toUpperCase()+','+est+'\n';
+  });
+  const cor=Object.values(RESP).filter(r=>r.correcto).length;
+  c+='\nTOTAL,,'+cor+'/'+RX.length+' = '+(cor/RX.length*10).toFixed(2)+'/10,';
+  dl('algebra_planteamiento_resultados.csv',c,'text/csv;charset=utf-8');
+}
+function dlTXT(){
+  const cor=Object.values(RESP).filter(r=>r.correcto).length;
+  let t='=== RESULTADOS ÁLGEBRA — PLANTEAMIENTO DE ECUACIONES ===\n';
+  t+='Fecha: '+new Date().toLocaleString('es-MX')+'\n\n';
+  t+='Calificación: '+(cor/RX.length*10).toFixed(2)+'/10\n';
+  t+='Correctas: '+cor+' · Incorrectas: '+(RX.length-cor)+'\n\n';
+  t+='--- INCORRECTAS ---\n';
+  RX.forEach((rx,i)=>{
+    const rp=RESP[i];
+    if(rp&&!rp.correcto){
+      t+='\nProblema #'+rx.n+'\n';
+      t+=rx.e.split('\n\n(Nota:')[0].replace(/\n/g,' ').substring(0,120)+'\n';
+      t+='Tu resp: '+(rp.letra||'—').toUpperCase()+' | Correcta: '+rx.r.toUpperCase()+') '+rx.opts[rx.r]+'\n';
+      if(JUST[String(rx.n)])t+='Solución:\n'+JUST[String(rx.n)]+'\n';
+    }
+  });
+  dl('algebra_planteamiento_resultados.txt',t,'text/plain;charset=utf-8');
+}
+function dl(n,c,t){
+  const b=new Blob([c],{type:t});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=n;a.click();
+  URL.revokeObjectURL(a.href);
+}
+function esc(s){
+  if(!s)return'';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+</body>
+</html>
